@@ -50,3 +50,5 @@ libraries or CDNs, so it stays up when everything else is down. It works on
 any static host (GitHub Pages or Cloudflare): it reads the results from this
 repo on raw.githubusercontent.com and falls back to the `data/` copied beside it.
 
+
+Publish maintenance windows in `data/maintenance.json` as an array of objects with `title` (affected shop task), `startsAt` and `endsAt` (ISO timestamps with timezone). Expired windows disappear automatically. A verified workaround can be added to an open incident in `data/incidents.json` as `workaround`.
