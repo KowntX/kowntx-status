@@ -491,9 +491,9 @@ const WORD = { up: 'Working', slow: 'Slow', down: 'Not working', planned: 'Not l
 // The headline: the state, then a quieter second clause that says what to do.
 const HEAD = {
   operational: ['All working.', 'Sell as usual.', 'Billing, sign-in and the database are answering normally.'],
-  degraded: ['Running slow.', 'Bills still go through.', 'Some parts are taking longer than usual to answer.'],
-  partial: ['Part of it is down.', 'Billing still works.', 'Bills keep working on the phone and sync when the part is back.'],
-  major: ['KowntX is down.', 'Keep billing.', 'Bills you make now stay on the phone and sync when it is back.'],
+  degraded: ['Running slow.', '', 'Some parts are taking longer than usual to answer.'],
+  partial: ['Part of it is down.', '', 'See the affected services below.'],
+  major: ['KowntX is down.', '', 'The monitored services are unavailable.'],
 };
 // What each part does for a shop, in plain words.
 const WHAT = {
@@ -513,8 +513,8 @@ const GROUP = { App: 'The app', Website: 'The website', Backend: 'Behind the app
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtDay = (key) => new Date(`${key}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-const fmtWhen = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmtDay = (key) => new Date(`${key}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtWhen = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZoneName: 'short', hour: '2-digit', minute: '2-digit' });
 const pctNum = (up, all) => (all ? (100 * up) / all : null);
 const pctTxt = (p) => (p == null ? '' : p === 100 ? '100' : p >= 99.99 ? '99.99' : p.toFixed(2));
 const pct = (up, all) => (all ? `${pctTxt(pctNum(up, all))}% up` : '');
@@ -538,8 +538,8 @@ async function fromRepo() {
   const get = (f) => fetch(`${RAW}${f}?t=${Date.now()}`, { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .catch(() => fetch(`data/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
-  const [status, history, incidents] = await Promise.all([get('status.json'), get('history.json'), get('incidents.json').catch(() => [])]);
-  return { status, history, incidents };
+  const [status, history, incidents, maintenance] = await Promise.all([get('status.json'), get('history.json'), get('incidents.json').catch(() => []), get('maintenance.json').catch(() => [])]);
+  return { status, history, incidents, maintenance };
 }
 
 let showAll = false;
@@ -631,8 +631,11 @@ new ResizeObserver(() => { if (last) drawWires(); }).observe($('map'));
 
 /* ---------------------------------------------------------------- head */
 function renderHead(status, history, incidents) {
-  const overall = HEAD[status.overall] ? status.overall : 'operational';
-  const [loud, quiet, line] = HEAD[overall];
+  const checked = Date.parse(status.checkedAt);
+  const stale = !Number.isFinite(checked) || Date.now() - checked > STALE_MIN * 60000;
+  const [loud, quiet, line] = stale
+    ? ['Checks are delayed.', '', Number.isFinite(checked) ? 'Last confirmed result: ' + fmtWhen(status.checkedAt) + '.' : 'Waiting for a timestamped check.']
+    : HEAD[status.overall] || ['Status unknown.', '', 'Waiting for a confirmed result.'];
   const live = (status.services || []).filter((s) => s.shown !== 'planned');
   const days = [...Array(30)].map((_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
   let up = 0, all = 0;
@@ -643,8 +646,10 @@ function renderHead(status, history, incidents) {
   const outs = (Array.isArray(incidents) ? incidents : []).filter((i) => new Date(i.startedAt) >= since).length;
   const p = pctNum(up, all);
   $('state').innerHTML = `
-    <h1 class="h-hero">${esc(loud)} <span class="quiet">${esc(quiet)}</span></h1>
+    <h1 class="h-hero" data-stale="${stale}">${esc(loud)} <span class="quiet">${esc(quiet)}</span></h1>
     <p class="lede">${esc(line)}</p>
+    ${incidents.filter(i => !i.resolvedAt).map(i => `<article><h2>${esc(i.name)}</h2><p>Incident opened ${esc(fmtWhen(i.startedAt))}.</p>${i.workaround ? `<p>${esc(i.workaround)}</p>` : ''}${Number.isSafeInteger(i.issue) ? `<a class="ulink" href="${REPO}/issues/${i.issue}">Incident updates</a>` : ''}</article>`).join('')}
+    <div id="maintenance"></div>
     <div class="facts">
       <div class="fact"><b data-to="${p == null ? '' : p}" data-dp="2">${p == null ? '–' : `${esc(pctTxt(p))}<small>%</small>`}</b><span>Up, last 30 days</span></div>
       <div class="fact"><b data-to="${avg ?? ''}" data-dp="0">${avg == null ? '–' : `${avg}<small>ms</small>`}</b><span>Average answer</span></div>
@@ -664,14 +669,22 @@ function tick() {
   if (!l) return;
   const t = new Date(last.status.checkedAt).getTime();
   const since = (Date.now() - t) / 60000;
+  const stale = !Number.isFinite(t) || since > STALE_MIN;
+  if ($('state').querySelector('h1')?.dataset.stale !== String(stale)) {
+    renderHead(last.status, last.history, last.incidents);
+    return;
+  }
+  const windows = (last.maintenance || []).filter(w => w.title && Date.parse(w.startsAt) < Date.parse(w.endsAt) && Date.parse(w.endsAt) > Date.now());
+  const notices = windows.map(w => `<article><h2>${Date.parse(w.startsAt) <= Date.now() ? 'Maintenance underway' : 'Scheduled maintenance'}</h2><p>${esc(w.title)}</p><p>${esc(fmtWhen(w.startsAt))} – ${esc(fmtWhen(w.endsAt))}</p></article>`).join('');
+  if ($('maintenance').innerHTML !== notices) $('maintenance').innerHTML = notices;
   const left = t + EVERY_MIN * 60000 - Date.now();
   l.innerHTML = `Last check <span class="mono">${esc(ago(last.status.checkedAt))}</span>`;
   l.title = fmtWhen(last.status.checkedAt);
-  if (since > STALE_MIN) {
+  if (stale) {
     r.className = 'late'; r.textContent = 'Checks are running late';
     m.classList.remove('is-busy'); m.style.setProperty('--p', 1); m.style.setProperty('--c', 'var(--coral)'); $('map').classList.remove('is-checking');
   } else if (left <= 0) {
-    r.className = 'mono dots'; r.textContent = 'Checking now';
+    r.className = 'mono dots'; r.textContent = 'Awaiting next result';
     m.classList.add('is-busy'); $('map').classList.add('is-checking');
   } else {
     const s = Math.ceil(left / 1000);
