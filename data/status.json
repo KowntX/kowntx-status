@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-03T20:00:41.638Z",
+  "checkedAt": "2026-12-03T20:05:51.649Z",
   "overall": "operational",
   "title": "KowntX status",
   "note": "Checked from GitHub every 5 minutes. Any answer below 500 counts as up: a sign-in service that says 'not signed in' is working.",
@@ -13,7 +13,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 180,
+      "ms": 181,
       "note": null
     },
     {
@@ -25,7 +25,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 167,
+      "ms": 169,
       "note": null
     },
     {
@@ -37,7 +37,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 154,
+      "ms": 200,
       "note": null
     },
     {
@@ -49,7 +49,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 247,
+      "ms": 232,
       "note": null
     },
     {
@@ -61,20 +61,20 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 193,
+      "ms": 200,
       "note": null
     },
     {
       "id": "website",
       "name": "Website",
       "group": "Website",
-      "state": "up",
+      "state": "down",
       "shown": "up",
-      "fails": 0,
+      "fails": 1,
       "slows": 0,
-      "code": 200,
-      "ms": 279,
-      "note": null
+      "code": null,
+      "ms": 10001,
+      "note": "No answer in 10s"
     },
     {
       "id": "database",
@@ -85,7 +85,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 230,
+      "ms": 226,
       "note": null
     },
     {
@@ -97,7 +97,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 219,
+      "ms": 216,
       "note": null
     },
     {
@@ -109,7 +109,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 1252,
+      "ms": 1234,
       "note": null
     },
     {
@@ -121,7 +121,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 1247,
+      "ms": 1240,
       "note": null
     },
     {
