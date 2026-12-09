@@ -64,9 +64,9 @@ jobs:
           set -euo pipefail
           umask 077
           mkdir -p "$RUNNER_TEMP/b"; d="$RUNNER_TEMP/b"
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/roles.sql" --role-only 2> "$RUNNER_TEMP/err" > /dev/null || { sed -E "s#postgres(ql)?://[^ ]*#<address>#g; s#password=[^ ]*#password=<hidden>#g" "$RUNNER_TEMP/err" | tail -5; echo "::error::The dump failed."; exit 1; }
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/schema.sql" 2> "$RUNNER_TEMP/err" > /dev/null || { sed -E "s#postgres(ql)?://[^ ]*#<address>#g; s#password=[^ ]*#password=<hidden>#g" "$RUNNER_TEMP/err" | tail -5; echo "::error::The dump failed."; exit 1; }
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/data.sql" --use-copy --data-only 2> "$RUNNER_TEMP/err" > /dev/null || { sed -E "s#postgres(ql)?://[^ ]*#<address>#g; s#password=[^ ]*#password=<hidden>#g" "$RUNNER_TEMP/err" | tail -5; echo "::error::The dump failed."; exit 1; }
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/roles.sql" --role-only 2> "$RUNNER_TEMP/err" > /dev/null || { sed -E "s#postgres(ql)?://[^ ]*#<address>#g; s#password=[^ ]*#password=<hidden>#g" "$RUNNER_TEMP/err" | tail -3 > "$RUNNER_TEMP/e2"; echo "::error::The dump failed: $(tr "\n" " " < "$RUNNER_TEMP/e2")"; exit 1; }
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/schema.sql" 2> "$RUNNER_TEMP/err" > /dev/null || { sed -E "s#postgres(ql)?://[^ ]*#<address>#g; s#password=[^ ]*#password=<hidden>#g" "$RUNNER_TEMP/err" | tail -3 > "$RUNNER_TEMP/e2"; echo "::error::The dump failed: $(tr "\n" " " < "$RUNNER_TEMP/e2")"; exit 1; }
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/data.sql" --use-copy --data-only 2> "$RUNNER_TEMP/err" > /dev/null || { sed -E "s#postgres(ql)?://[^ ]*#<address>#g; s#password=[^ ]*#password=<hidden>#g" "$RUNNER_TEMP/err" | tail -3 > "$RUNNER_TEMP/e2"; echo "::error::The dump failed: $(tr "\n" " " < "$RUNNER_TEMP/e2")"; exit 1; }
           # Same clean as the app repo's tools/ops/clean-dump.sh.
           sed -E -e '/^GRANT SET ON PARAMETER /d' -e '/^ALTER ROLE "?supabase_[a-z_]*"? /d' "$d/roles.sql" > "$d/r.tmp" && mv "$d/r.tmp" "$d/roles.sql"
           awk '/^COPY .* FROM stdin;$/ { held = $0; next }
