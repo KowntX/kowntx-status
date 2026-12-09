@@ -12,7 +12,8 @@
 #
 # This repo is public: its logs are public. Nothing here prints an address,
 # a key, a row count or a file name of shop data. Secrets are never given to
-# workflows started from forks. No artifact is uploaded to GitHub.
+# workflows started from forks. No artifact is uploaded to GitHub, and a
+# failed dump shows its reason with addresses and passwords hidden.
 name: Backup
 
 on:
