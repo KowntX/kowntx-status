@@ -1,0 +1,111 @@
+# Nightly backup of the live database (Mumbai), run in the PUBLIC kowntx-status
+# repo, where GitHub Actions minutes are free and unlimited. The app repo's own
+# backup.yml can't run until private-repo minutes come back (1 Jan).
+#
+#   dump     roles, schema and data with the Supabase CLI (Supabase's restore
+#            format), cleaned so a new project's postgres login can load it
+#   encrypt  gpg AES256 with BACKUP_PASSPHRASE; nothing readable leaves the job
+#   store    uploaded to a PRIVATE bucket "kowntx-backups" on the Tokyo test
+#            project (another region, free 1 GB); the newest 30 are kept
+#   mark     backup_marks on Mumbai (766), so the database's own watch emails
+#            tech@kowntx.com if a night is missed
+#
+# This repo is public: its logs are public. Nothing here prints an address,
+# a key, a row count or a file name of shop data. Secrets are never given to
+# workflows started from forks. No artifact is uploaded to GitHub.
+name: Backup
+
+on:
+  schedule:
+    - cron: '30 20 * * *'   # 02:00 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+  BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+  TOKYO_SECRET_KEY: ${{ secrets.TOKYO_SECRET_KEY }}
+  LIVE_REF: kpmqbrcguqeyouylykzo
+  STORE_URL: https://dvavouptszrwiscwmftx.supabase.co/storage/v1
+  BUCKET: kowntx-backups
+  KEEP: 30
+
+jobs:
+  backup:
+    if: github.repository == 'KowntX/kowntx-status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the secrets are set
+        id: ready
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ] || [ -z "$TOKYO_SECRET_KEY" ]; then
+            echo "::error title=No backup taken::A backup secret is missing."
+            exit 1
+          fi
+          [[ "$SUPABASE_DB_URL" == *"$LIVE_REF"* ]] || { echo "::error title=Wrong database::SUPABASE_DB_URL is not the live project."; exit 1; }
+          echo "::add-mask::$TOKYO_SECRET_KEY"
+
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.122.0
+
+      - name: Dump, clean, encrypt
+        id: pack
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/b"; d="$RUNNER_TEMP/b"
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/roles.sql" --role-only > /dev/null 2>&1
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/schema.sql" > /dev/null 2>&1
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$d/data.sql" --use-copy --data-only > /dev/null 2>&1
+          # Same clean as the app repo's tools/ops/clean-dump.sh.
+          sed -E -e '/^GRANT SET ON PARAMETER /d' -e '/^ALTER ROLE "?supabase_[a-z_]*"? /d' "$d/roles.sql" > "$d/r.tmp" && mv "$d/r.tmp" "$d/roles.sql"
+          awk '/^COPY .* FROM stdin;$/ { held = $0; next }
+               held != "" { if ($0 == "\\.") { held = ""; next } print held; held = "" }
+               { print } END { if (held != "") print held }' "$d/data.sql" > "$d/d.tmp" && mv "$d/d.tmp" "$d/data.sql"
+          for f in schema.sql data.sql; do test -s "$d/$f" || { echo "::error::A dump file is empty."; exit 1; }; done
+          grep -q 'CREATE TABLE' "$d/schema.sql" || { echo "::error::The schema dump has no tables."; exit 1; }
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          tar -C "$d" -czf "$RUNNER_TEMP/db.tar.gz" roles.sql schema.sql data.sql
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            -o "$RUNNER_TEMP/db.gpg" "$RUNNER_TEMP/db.tar.gz" <<< "$BACKUP_PASSPHRASE"
+          rm -rf "$d" "$RUNNER_TEMP/db.tar.gz"
+          size=$(stat -c %s "$RUNNER_TEMP/db.gpg")
+          # Free plan: 50 MB a file. Warn well before.
+          [ "$size" -lt $((40*1024*1024)) ] || echo "::warning::The backup is near the 50 MB file limit of the free plan."
+          echo "name=kowntx-db-$stamp.tar.gz.gpg" >> "$GITHUB_OUTPUT"
+
+      - name: Store in Tokyo (private bucket)
+        run: |
+          set -euo pipefail
+          h=(-H "apikey: $TOKYO_SECRET_KEY" -H "Authorization: Bearer $TOKYO_SECRET_KEY")
+          # Make the bucket the first time; "already exists" is fine.
+          curl -sS -o /dev/null "${h[@]}" -H 'Content-Type: application/json' \
+            -d "{\"id\":\"$BUCKET\",\"name\":\"$BUCKET\",\"public\":false}" "$STORE_URL/bucket" || true
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "${h[@]}" -H 'Content-Type: application/octet-stream' \
+            --data-binary @"$RUNNER_TEMP/db.gpg" "$STORE_URL/object/$BUCKET/${{ steps.pack.outputs.name }}")
+          rm -f "$RUNNER_TEMP/db.gpg"
+          [ "$code" = 200 ] || { echo "::error::Upload refused ($code)."; exit 1; }
+          # Keep the newest $KEEP.
+          old=$(curl -sS "${h[@]}" -H 'Content-Type: application/json' \
+            -d '{"prefix":"","limit":1000,"sortBy":{"column":"name","order":"desc"}}' "$STORE_URL/object/list/$BUCKET" \
+            | jq -c "[.[].name | select(startswith(\"kowntx-db-\"))] | .[$KEEP:]")
+          if [ "$old" != "[]" ]; then
+            curl -sS -o /dev/null "${h[@]}" -H 'Content-Type: application/json' -X DELETE \
+              -d "{\"prefixes\":$old}" "$STORE_URL/object/$BUCKET"
+          fi
+
+      - name: Mark it in the live database
+        run: |
+          psql "$SUPABASE_DB_URL" -XqAt -v ON_ERROR_STOP=1 -v detail="Tokyo bucket, run ${{ github.run_id }}" > /dev/null 2>&1 <<'SQL' \
+            || echo "::warning::Could not mark the backup in the database."
+          insert into backup_marks (kind, taken_at, detail) values ('database', now(), :'detail')
+          on conflict (kind) do update set taken_at = excluded.taken_at, detail = excluded.detail;
+          SQL
