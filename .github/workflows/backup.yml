@@ -85,7 +85,7 @@ jobs:
       - name: Store in Tokyo (private bucket)
         run: |
           set -euo pipefail
-          h=(-H "apikey: $TOKYO_SECRET_KEY" -H "Authorization: Bearer $TOKYO_SECRET_KEY")
+          h=(-H "apikey: $TOKYO_SECRET_KEY")
           # Make the bucket the first time; "already exists" is fine.
           curl -sS -o /dev/null "${h[@]}" -H 'Content-Type: application/json' \
             -d "{\"id\":\"$BUCKET\",\"name\":\"$BUCKET\",\"public\":false}" "$STORE_URL/bucket" || true
