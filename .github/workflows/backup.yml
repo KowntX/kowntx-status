@@ -19,6 +19,8 @@ on:
   schedule:
     - cron: '30 20 * * *'   # 02:00 in India
   workflow_dispatch:
+  push:   # TEST ONLY: removed before merge
+    branches: [claude/backup-nightly]
 
 permissions:
   contents: read
