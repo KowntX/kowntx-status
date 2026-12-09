@@ -1,0 +1,14 @@
+{
+ "issuer": "https://raw.githubusercontent.com/KowntX/kowntx-status/claude/project-thread-e6l1ql/oidc",
+ "jwks_uri": "https://raw.githubusercontent.com/KowntX/kowntx-status/claude/project-thread-e6l1ql/oidc/jwks.json",
+ "authorization_endpoint": "https://raw.githubusercontent.com/KowntX/kowntx-status/claude/project-thread-e6l1ql/oidc/authorize",
+ "response_types_supported": [
+  "id_token"
+ ],
+ "subject_types_supported": [
+  "public"
+ ],
+ "id_token_signing_alg_values_supported": [
+  "ES256"
+ ]
+}
