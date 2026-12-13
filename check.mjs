@@ -120,7 +120,25 @@ async function once() {
   writeFileSync('data/status.json', JSON.stringify({ checkedAt: now.toISOString(), overall, title: cfg.title, note: cfg.note, services }, null, 2) + '\n');
   writeFileSync('data/history.json', JSON.stringify(history) + '\n');
   writeFileSync('data/incidents.json', JSON.stringify(incidents.slice(0, 200), null, 2) + '\n');
+  await beat(services, overall);
   console.log(overall, services.map((s) => `${s.id}:${s.shown}${s.code ? `(${s.code}, ${s.ms}ms)` : ''}`).join(' '));
+}
+
+// Pegasus Cerberus: tell the help desk this outside watchdog is alive and what
+// it saw, so Argus raises "Outside watchdog silent" when these runs stop.
+// Needs WATCHDOG_SECRET (the same value as the help-watchdog server function's).
+// A failed beat never fails the run: the GitHub issues above still alert.
+async function beat(services, overall) {
+  const secret = process.env.WATCHDOG_SECRET;
+  if (!secret) return;
+  try {
+    await fetch('https://kpmqbrcguqeyouylykzo.supabase.co/functions/v1/help-watchdog', {
+      method: 'POST',
+      signal: AbortSignal.timeout(10_000),
+      headers: { 'content-type': 'application/json', 'x-watchdog-secret': secret },
+      body: JSON.stringify({ overall, services: services.map((s) => ({ id: s.id, shown: s.shown, fails: s.fails ?? 0 })) }),
+    });
+  } catch { /* the GitHub issue path is the one that must not depend on us */ }
 }
 
 await once();
