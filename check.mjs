@@ -113,6 +113,8 @@ async function once() {
     services.push({ id: s.id, name: s.name, group: s.group, state: r.state, shown, fails, slows, code: r.code, ms: r.ms, note: r.note });
   }
 
+  await mergeDeskIncidents(incidents);
+
   const live = services.filter((s) => s.shown !== 'planned');
   const overall = live.some((s) => s.shown === 'down') ? (live.every((s) => s.shown === 'down') ? 'major' : 'partial')
     : live.some((s) => s.shown === 'slow') ? 'degraded' : 'operational';
@@ -122,6 +124,38 @@ async function once() {
   writeFileSync('data/incidents.json', JSON.stringify(incidents.slice(0, 200), null, 2) + '\n');
   await beat(services, overall);
   console.log(overall, services.map((s) => `${s.id}:${s.shown}${s.code ? `(${s.code}, ${s.ms}ms)` : ''}`).join(' '));
+}
+
+// Pegasus Iris: incidents the help desk marked public (one problem at many shops)
+// show here next to the outages this checker finds. Only the desk's public line
+// is read: iris_incidents() never returns shop names, ids or counts. If the call
+// fails, the last copy in incidents.json stays as it was.
+async function mergeDeskIncidents(incidents) {
+  let rows;
+  try {
+    const res = await fetch('https://kpmqbrcguqeyouylykzo.supabase.co/rest/v1/rpc/iris_incidents', {
+      method: 'POST',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { apikey: 'sb_publishable_nE6Sw0Om1QCquZK1PKgn-g_k5N5Ast2', 'content-type': 'application/json' },
+      body: '{}',
+    });
+    if (!res.ok) return;
+    rows = await res.json();
+  } catch { return; }
+  if (!Array.isArray(rows)) return;
+  for (const r of rows) {
+    if (typeof r?.id !== 'string' || typeof r.text !== 'string' || typeof r.started !== 'string') continue;
+    const id = `desk-${r.id}`;
+    const entry = {
+      id, service: 'desk', name: r.text.slice(0, 280), startedAt: r.started,
+      resolvedAt: r.state === 'resolved' ? (r.resolved || r.updated) : null,
+      cause: null, issue: null,
+      workaround: r.state === 'fix_out' ? 'A fix is out. We are checking it works at every shop.' : null,
+    };
+    const at = incidents.findIndex((i) => i.id === id);
+    if (at >= 0) incidents[at] = entry; else incidents.unshift(entry);
+  }
+  incidents.sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
 }
 
 // Pegasus Cerberus: tell the help desk this outside watchdog is alive and what
