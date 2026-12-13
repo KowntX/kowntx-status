@@ -747,8 +747,8 @@ function render(data) {
         <span class="out-when">${esc(fmtWhen(i.startedAt))}</span>
         <span class="out-name">${esc(i.name)}</span>
         ${i.resolvedAt
-          ? `<span class="out-len">Down for <span class="mono">${esc(lasted(i.startedAt, i.resolvedAt))}</span></span>`
-          : `<span class="out-len"><span class="status is-down is-live">Not working now</span></span>`}
+          ? `<span class="out-len">${i.service === 'desk' ? 'Fixed after' : 'Down for'} <span class="mono">${esc(lasted(i.startedAt, i.resolvedAt))}</span></span>`
+          : `<span class="out-len"><span class="status is-down is-live">${i.service === 'desk' ? (i.workaround ? 'Fix is out' : 'Being fixed') : 'Not working now'}</span></span>`}
         ${i.cause || i.issue ? `<span class="out-why">${esc(i.cause || '')}${i.cause && i.issue ? ' · ' : ''}${i.issue ? `<a href="${REPO}/issues/${encodeURIComponent(i.issue)}" target="_blank" rel="noopener">Details</a>` : ''}</span>` : ''}
       </li>`).join('')}</ol>` + (list.length > shown.length ? `<button class="more ulink" type="button" id="more">Show all <span class="mono">${list.length}</span></button>` : '');
     const more = $('more');
