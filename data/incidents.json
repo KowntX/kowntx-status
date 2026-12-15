@@ -1,5 +1,14 @@
 [
   {
+    "id": "billing-1797349696936",
+    "service": "billing",
+    "name": "Billing (test shop)",
+    "startedAt": "2026-12-15T15:48:16.936Z",
+    "resolvedAt": null,
+    "cause": "Answered 503",
+    "issue": 24
+  },
+  {
     "id": "shop-1795689476453",
     "service": "shop",
     "name": "Online shop pages",
