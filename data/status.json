@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T15:25:40.697Z",
+  "checkedAt": "2026-12-17T15:30:53.345Z",
   "overall": "operational",
   "title": "KowntX status",
   "note": "Checked from GitHub every 5 minutes. Any answer below 500 counts as up: a sign-in service that says 'not signed in' is working.",
@@ -13,7 +13,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 240,
+      "ms": 261,
       "note": null
     },
     {
@@ -25,7 +25,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 177,
+      "ms": 180,
       "note": null
     },
     {
@@ -37,7 +37,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 173,
+      "ms": 185,
       "note": null
     },
     {
@@ -49,20 +49,20 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 212,
+      "ms": 179,
       "note": null
     },
     {
       "id": "shop",
       "name": "Online shop pages",
       "group": "App",
-      "state": "down",
+      "state": "up",
       "shown": "up",
-      "fails": 1,
+      "fails": 0,
       "slows": 0,
-      "code": null,
-      "ms": 10001,
-      "note": "No answer in 10s"
+      "code": 200,
+      "ms": 158,
+      "note": null
     },
     {
       "id": "website",
@@ -73,7 +73,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 212,
+      "ms": 335,
       "note": null
     },
     {
@@ -85,7 +85,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 171,
+      "ms": 276,
       "note": null
     },
     {
@@ -97,7 +97,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 173,
+      "ms": 300,
       "note": null
     },
     {
@@ -109,7 +109,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 933,
+      "ms": 1169,
       "note": null
     },
     {
@@ -121,7 +121,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 867,
+      "ms": 1156,
       "note": null
     },
     {
