@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T16:01:40.833Z",
+  "checkedAt": "2026-12-17T16:06:50.529Z",
   "overall": "operational",
   "title": "KowntX status",
   "note": "Checked from GitHub every 5 minutes. Any answer below 500 counts as up: a sign-in service that says 'not signed in' is working.",
@@ -13,7 +13,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 531,
+      "ms": 176,
       "note": null
     },
     {
@@ -25,7 +25,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 673,
+      "ms": 130,
       "note": null
     },
     {
@@ -37,7 +37,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 280,
+      "ms": 147,
       "note": null
     },
     {
@@ -49,7 +49,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 432,
+      "ms": 283,
       "note": null
     },
     {
@@ -61,7 +61,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 628,
+      "ms": 141,
       "note": null
     },
     {
@@ -73,19 +73,19 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 485,
+      "ms": 196,
       "note": null
     },
     {
       "id": "database",
       "name": "Database",
       "group": "Backend",
-      "state": "up",
+      "state": "slow",
       "shown": "up",
       "fails": 0,
-      "slows": 0,
+      "slows": 1,
       "code": 401,
-      "ms": 244,
+      "ms": 4311,
       "note": null
     },
     {
@@ -97,31 +97,31 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 253,
+      "ms": 312,
       "note": null
     },
     {
       "id": "billing",
       "name": "Billing (test shop)",
       "group": "Server tasks",
-      "state": "slow",
+      "state": "up",
       "shown": "up",
       "fails": 0,
-      "slows": 1,
+      "slows": 0,
       "code": 200,
-      "ms": 4554,
+      "ms": 1255,
       "note": null
     },
     {
       "id": "jobs",
       "name": "Emails and timed jobs",
       "group": "Server tasks",
-      "state": "slow",
+      "state": "up",
       "shown": "up",
       "fails": 0,
-      "slows": 1,
+      "slows": 0,
       "code": 200,
-      "ms": 4723,
+      "ms": 1244,
       "note": null
     },
     {
