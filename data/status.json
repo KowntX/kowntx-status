@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-19T02:02:52.676Z",
+  "checkedAt": "2026-12-19T02:04:41.968Z",
   "overall": "operational",
   "title": "KowntX status",
   "note": "Checked from GitHub every 5 minutes. Any answer below 500 counts as up: a sign-in service that says 'not signed in' is working.",
@@ -13,7 +13,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 127,
+      "ms": 172,
       "note": null
     },
     {
@@ -25,7 +25,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 83,
+      "ms": 105,
       "note": null
     },
     {
@@ -37,7 +37,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 81,
+      "ms": 112,
       "note": null
     },
     {
@@ -49,7 +49,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 110,
+      "ms": 160,
       "note": null
     },
     {
@@ -61,7 +61,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 90,
+      "ms": 118,
       "note": null
     },
     {
@@ -73,7 +73,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 97,
+      "ms": 141,
       "note": null
     },
     {
@@ -85,7 +85,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 194,
+      "ms": 134,
       "note": null
     },
     {
@@ -97,31 +97,31 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 198,
+      "ms": 131,
       "note": null
     },
     {
       "id": "billing",
       "name": "Billing (test shop)",
       "group": "Server tasks",
-      "state": "slow",
+      "state": "up",
       "shown": "up",
       "fails": 0,
-      "slows": 1,
+      "slows": 0,
       "code": 200,
-      "ms": 3330,
+      "ms": 545,
       "note": null
     },
     {
       "id": "jobs",
       "name": "Emails and timed jobs",
       "group": "Server tasks",
-      "state": "slow",
+      "state": "up",
       "shown": "up",
       "fails": 0,
-      "slows": 1,
+      "slows": 0,
       "code": 200,
-      "ms": 3513,
+      "ms": 985,
       "note": null
     },
     {
