@@ -4,7 +4,7 @@
     "service": "billing",
     "name": "Billing (test shop)",
     "startedAt": "2026-12-20T11:16:38.867Z",
-    "resolvedAt": null,
+    "resolvedAt": "2026-12-20T11:47:35.307Z",
     "cause": "Answered 503",
     "issue": 27
   },
