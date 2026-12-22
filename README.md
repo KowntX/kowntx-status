@@ -6,8 +6,11 @@ A GitHub Action (`.github/workflows/status.yml`) runs `check.mjs`, which asks
 each service in `services.json` whether it is answering every 5 minutes for
 almost six hours, saving to `data/` after each round; the page reads `data/`
 straight from this repo. GitHub only starts scheduled jobs on a quiet repo every
-few hours, so one long run is what keeps the checks every 5 minutes. Free: public repo, GitHub Actions
-and GitHub Pages.
+few hours, so one long run is what keeps the checks every 5 minutes
+(`.github/workflows/checks.yml`). It queues the next run as it starts, so one
+follows the other within seconds; the hourly schedule is only a spare. To stop
+the checks, disable "Keep checking" in the Actions tab. Free: public repo,
+GitHub Actions and GitHub Pages.
 
 - **Slow** (an answer over 3 seconds) shows only after two slow checks in a row.
 - **Down for two checks in a row** → an issue labelled `outage` opens here, so

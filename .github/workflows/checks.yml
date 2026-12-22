@@ -2,14 +2,18 @@ name: Keep checking
 
 # GitHub starts scheduled jobs on a quiet repo only every few hours, whatever
 # the cron says. So this run keeps checking every 5 minutes for almost six
-# hours (the job limit), and the hourly schedule starts the next one; one that
-# arrives while a run is going waits for it. status.yml still rebuilds the page.
+# hours (the job limit). Its first act is to queue the next run, which waits in
+# the "keep-checking" group and starts seconds after this one ends, even if this
+# one crashes. The hourly schedule is only the spare: on its own it left gaps of
+# up to 14 hours (14 to 22 Dec 2026). To stop the checks for good, disable this
+# workflow in the Actions tab. status.yml still rebuilds the page.
 on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
+  actions: write # to queue the next run
   contents: write
   issues: write
 
@@ -26,6 +30,16 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
+      # After the set-up steps, so a run that can't start doesn't queue others in a loop.
+      - name: Queue the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for try in 1 2 3 4 5; do
+            gh workflow run checks.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" && exit 0
+            sleep $(( try * 10 ))
+          done
+          echo "::warning::Could not queue the next run. The hourly schedule will start it."
       - name: Check every service every 5 minutes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
