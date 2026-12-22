@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22T23:01:28.578Z",
+  "checkedAt": "2026-12-22T23:06:50.252Z",
   "overall": "partial",
   "title": "KowntX status",
   "note": "Checked from GitHub every 5 minutes. Any answer below 500 counts as up: a sign-in service that says 'not signed in' is working.",
@@ -13,7 +13,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 194,
+      "ms": 173,
       "note": null
     },
     {
@@ -25,7 +25,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 161,
+      "ms": 134,
       "note": null
     },
     {
@@ -37,7 +37,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 162,
+      "ms": 180,
       "note": null
     },
     {
@@ -49,7 +49,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 190,
+      "ms": 182,
       "note": null
     },
     {
@@ -61,7 +61,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 187,
+      "ms": 176,
       "note": null
     },
     {
@@ -73,7 +73,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 244,
+      "ms": 280,
       "note": null
     },
     {
@@ -85,7 +85,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 291,
+      "ms": 254,
       "note": null
     },
     {
@@ -97,7 +97,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 298,
+      "ms": 256,
       "note": null
     },
     {
@@ -106,10 +106,10 @@
       "group": "Server tasks",
       "state": "down",
       "shown": "down",
-      "fails": 4,
+      "fails": 5,
       "slows": 0,
       "code": null,
-      "ms": 10000,
+      "ms": 10001,
       "note": "No answer in 10s"
     },
     {
@@ -118,7 +118,7 @@
       "group": "Server tasks",
       "state": "down",
       "shown": "down",
-      "fails": 4,
+      "fails": 5,
       "slows": 0,
       "code": null,
       "ms": 10001,
