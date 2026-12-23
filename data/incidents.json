@@ -4,7 +4,7 @@
     "service": "jobs",
     "name": "Emails and timed jobs",
     "startedAt": "2026-12-22T22:50:44.265Z",
-    "resolvedAt": null,
+    "resolvedAt": "2026-12-23T05:22:46.416Z",
     "cause": "No answer in 10s",
     "issue": 35
   },
@@ -13,7 +13,7 @@
     "service": "billing",
     "name": "Billing (test shop)",
     "startedAt": "2026-12-22T22:50:44.265Z",
-    "resolvedAt": null,
+    "resolvedAt": "2026-12-23T05:22:46.416Z",
     "cause": "No answer in 10s",
     "issue": 34
   },
