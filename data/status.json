@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T02:49:52.066Z",
+  "checkedAt": "2026-12-23T02:55:10.195Z",
   "overall": "partial",
   "title": "KowntX status",
   "note": "Checked from GitHub every 5 minutes. Any answer below 500 counts as up: a sign-in service that says 'not signed in' is working.",
@@ -13,7 +13,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 178,
+      "ms": 201,
       "note": null
     },
     {
@@ -25,7 +25,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 140,
+      "ms": 157,
       "note": null
     },
     {
@@ -37,7 +37,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 194,
+      "ms": 205,
       "note": null
     },
     {
@@ -49,7 +49,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 147,
+      "ms": 231,
       "note": null
     },
     {
@@ -61,7 +61,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 151,
+      "ms": 190,
       "note": null
     },
     {
@@ -73,7 +73,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 189,
+      "ms": 252,
       "note": null
     },
     {
@@ -85,7 +85,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 246,
+      "ms": 273,
       "note": null
     },
     {
@@ -97,7 +97,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 248,
+      "ms": 266,
       "note": null
     },
     {
@@ -106,11 +106,11 @@
       "group": "Server tasks",
       "state": "down",
       "shown": "down",
-      "fails": 47,
+      "fails": 48,
       "slows": 0,
-      "code": 503,
-      "ms": 9680,
-      "note": "Answered 503"
+      "code": null,
+      "ms": 10000,
+      "note": "No answer in 10s"
     },
     {
       "id": "jobs",
@@ -118,11 +118,11 @@
       "group": "Server tasks",
       "state": "down",
       "shown": "down",
-      "fails": 47,
+      "fails": 48,
       "slows": 0,
-      "code": 503,
-      "ms": 9342,
-      "note": "Answered 503"
+      "code": null,
+      "ms": 10001,
+      "note": "No answer in 10s"
     },
     {
       "id": "payments",
