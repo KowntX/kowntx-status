@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T02:33:55.418Z",
+  "checkedAt": "2026-12-23T02:39:15.829Z",
   "overall": "partial",
   "title": "KowntX status",
   "note": "Checked from GitHub every 5 minutes. Any answer below 500 counts as up: a sign-in service that says 'not signed in' is working.",
@@ -13,7 +13,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 169,
+      "ms": 168,
       "note": null
     },
     {
@@ -25,7 +25,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 99,
+      "ms": 135,
       "note": null
     },
     {
@@ -37,7 +37,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 143,
+      "ms": 160,
       "note": null
     },
     {
@@ -49,7 +49,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 217,
+      "ms": 131,
       "note": null
     },
     {
@@ -61,7 +61,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 143,
+      "ms": 148,
       "note": null
     },
     {
@@ -73,7 +73,7 @@
       "fails": 0,
       "slows": 0,
       "code": 200,
-      "ms": 213,
+      "ms": 238,
       "note": null
     },
     {
@@ -85,7 +85,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 274,
+      "ms": 177,
       "note": null
     },
     {
@@ -97,7 +97,7 @@
       "fails": 0,
       "slows": 0,
       "code": 401,
-      "ms": 272,
+      "ms": 176,
       "note": null
     },
     {
@@ -106,10 +106,10 @@
       "group": "Server tasks",
       "state": "down",
       "shown": "down",
-      "fails": 44,
+      "fails": 45,
       "slows": 0,
       "code": null,
-      "ms": 10000,
+      "ms": 10001,
       "note": "No answer in 10s"
     },
     {
@@ -118,11 +118,11 @@
       "group": "Server tasks",
       "state": "down",
       "shown": "down",
-      "fails": 44,
+      "fails": 45,
       "slows": 0,
-      "code": 503,
-      "ms": 8879,
-      "note": "Answered 503"
+      "code": null,
+      "ms": 10001,
+      "note": "No answer in 10s"
     },
     {
       "id": "payments",
