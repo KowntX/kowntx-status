@@ -20,8 +20,6 @@ on:
   schedule:
     - cron: '30 20 * * *'   # 02:00 in India
   workflow_dispatch:
-  push:   # TEST ONLY: removed before merge
-    branches: [claude/backup-nightly]
 
 permissions:
   contents: read
@@ -47,7 +45,7 @@ jobs:
   backup:
     if: github.repository == 'KowntX/kowntx-status'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60   # the first full copy took 26 min (24 Dec 2026)
     steps:
       - name: Check the secrets are set
         id: ready
